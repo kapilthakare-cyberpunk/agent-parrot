@@ -1,251 +1,169 @@
-<div align="center">
+# Agent-Parrot: TTS for AI Agents
 
-  <img src="parrot.webp" alt="Parrot" width="120" />
-
-# Parrot: AI Text-to-Speech
-
-**A free, offline, private AI text-to-speech for your desktop**
-
-Highlight text in any app, press a shortcut<br/>
-Hear it read aloud _instantly, privately, on your device_
-
-Supports **9 languages:**<br/>
-English (US & UK) · Spanish · French · Hindi · Italian · Japanese · Portuguese (Brazilian) · Chinese (Mandarin)
-
-![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-lightgrey)
-![License](https://img.shields.io/badge/license-MIT-red)
-![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/rishiskhare/parrot/total)
-![Version](https://img.shields.io/badge/version-26.2.4-blue)
-
-</div>
+**Agent-Parrot** is a lightweight, cross-platform, private, and offline Text-to-Speech (TTS) desktop application and CLI tool designed specifically for AI agents to speak to their humans. Powered by the ultra-natural **Kokoro-82M** model, it runs entirely on your local machine with zero data leakage, zero cloud dependency, and sub-100ms latency.
 
 ---
 
-## What is Parrot? 🦜
+## Why Do AI Agents Need a Speaking Tool?
 
-Parrot reads your selected text aloud using a small text-to-speech model that runs entirely on your device. Your text never leaves your machine: no cloud, no accounts, no internet required after the initial model download.
+As autonomous AI agents (coding assistants, workflow builders, research subagents) increasingly pair-program and collaborate with humans in real-time, voice outputs create a more natural, engaging, and multi-modal developer experience. 
 
-The backend is written in Rust, keeping the app fast, lightweight, and resource-efficient. The model itself is only ~115 MB and runs on any modern CPU with no GPU required.
+Agent-Parrot provides a standardized, private bridge for local speech synthesis:
+* **Natural Voice**: Uses the highly rated, human-like Kokoro-82M voice rather than robotic system voices.
+* **Offline & Secure**: No API keys, no network requests, and zero leakage of code, logs, or proprietary instructions.
+* **Sub-100ms Latency**: Stream-synthesized audio playback starts playing almost instantly.
+* **Single-Instance Daemon**: Boots as a background app. Subsequent CLI calls interact with the active daemon over IPC, avoiding the overhead of reloading the model.
 
-### How It Works
+---
 
-1. **Select text** in any application
-2. **Press the shortcut** (default: `Option+Space` on macOS, `Ctrl+Space` on Windows/Linux)
-3. A small overlay appears while Parrot synthesizes and plays the audio
-4. Press `Option+P` to pause/resume (all shortcuts are customizable)
+## Installation & Setup
 
-### 🔊 Here's how it sounds: [sample](https://drive.google.com/file/d/10nEemc1hR_0yckWwOrvKcle3hOjsCx5n/view?usp=sharing)
+### 1. Download the App
+Download the pre-compiled application bundle for your architecture from the [GitHub Releases](https://github.com/kapilthakare-cyberpunk/agent-parrot/releases) page:
+* **macOS (Apple Silicon/arm64)**: Download `Parrot_aarch64.app.tar.gz` (or the DMG bundle). Extract it and move it to `/Applications/Parrot.app`.
+* **macOS Gatekeeper Warning Fix**: Open terminal and run:
+  ```bash
+  xattr -cr /Applications/Parrot.app
+  ```
 
-## Installation
+### 2. Offline Model Setup
+For 100% offline usage and to bypass UI download prompts, pre-load the Kokoro model assets into the Application Support directory:
 
-Download the latest stable version for macOS, Windows, and Linux from the [Parrot website](https://tryparrot.vercel.app/).
+```bash
+# Create target directory
+mkdir -p "$HOME/Library/Application Support/com.rishiskhare.parrot/models/kokoro"
 
-On first launch, Parrot prompts you to download the TTS model (~115 MB). Once downloaded, the app works completely offline.
+# Download the model weights and voice pack (Kokoro-82M)
+curl -L -o "$HOME/Library/Application Support/com.rishiskhare.parrot/models/kokoro/kokoro-quant-convinteger.onnx" \
+  "https://github.com/rishiskhare/parrot/releases/download/v26.2.4/kokoro-quant-convinteger.onnx"
 
-## Features
-
-- **Private by design:** your text is processed locally and never sent anywhere
-- **Lightweight:** ~115 MB model, minimal memory footprint, Rust-powered backend
-- **Works in any app:** reads selected text from browsers, editors, PDFs, terminals, anywhere
-- **Streaming playback:** audio starts playing before the full text has been synthesized
-- **Free forever:** no subscription, no API key, no account required
-- **Pause & resume:** pause and resume playback mid-sentence with a keyboard shortcut
-- **Floating overlay:** a lightweight indicator shows speaking status with pause controls
-
-## Models
-
-Parrot ships with **Kokoro-82M**, a compact neural TTS model that delivers natural-sounding speech at ~115 MB, small enough to download once and forget, efficient enough to run on any modern CPU without a GPU.
-
-Kokoro supports **54 voices** across 9 languages. The voice is selected automatically based on your language setting, or choose one manually in **Settings → General**.
-
-### Voices
-
-| Language               | Female Voices                                                              | Male Voices                                                |
-| ---------------------- | -------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| English (US)           | Alloy, Aoede, Bella, Heart, Jessica, Kore, Nicole, Nova, River, Sarah, Sky | Adam, Echo, Eric, Fenrir, Liam, Michael, Onyx, Puck, Santa |
-| English (UK)           | Alice, Emma, Isabella, Lily                                                | Daniel, Fable, George, Lewis                               |
-| Spanish                | Dora                                                                       | Alex, Santa                                                |
-| French                 | Siwis                                                                      | -                                                          |
-| Hindi                  | Alpha, Beta                                                                | Omega, Psi                                                 |
-| Italian                | Sara                                                                       | Nicola                                                     |
-| Japanese               | Alpha, Gongitsune, Nezumi, Tebukuro                                        | Kumo                                                       |
-| Portuguese (Brazilian) | Dora                                                                       | Alex, Santa                                                |
-| Chinese (Mandarin)     | Xiaobei, Xiaoni, Xiaoxiao, Xiaoyi                                          | Yunjian, Yunxi, Yunxia, Yunyang                            |
-
-## Keyboard Shortcuts
-
-All shortcuts are fully customizable in **Settings → General**.
-
-| Action                  | macOS          | Windows / Linux |
-| ----------------------- | -------------- | --------------- |
-| Speak selected text     | `Option+Space` | `Ctrl+Space`    |
-| Pause / resume playback | `Option+P`     | `Alt+P`         |
-| Open settings           | `Cmd+,`        | `Ctrl+,`        |
-| Open debug panel        | `Cmd+Shift+D`  | `Ctrl+Shift+D`  |
-
-The pause/resume shortcut is only active while Parrot is playing. It can be customized or disabled in **Settings → General**.
-
-## Settings Overview
-
-| Category               | Options                                                                    |
-| ---------------------- | -------------------------------------------------------------------------- |
-| **General**            | Shortcuts, TTS language, voice, output device, audio feedback              |
-| **Models**             | Download, switch, and delete TTS models                                    |
-| **Advanced → App**     | Start hidden, autostart, tray icon, overlay position, model unload timeout |
-| **Advanced → Speech**  | Worker threads, playback speed, fast first response                        |
-| **Advanced → History** | Entry limit, auto-delete period                                            |
-| **History**            | Browse, replay, copy, and delete past utterances                           |
-| **Debug**              | Log level, keyboard implementation, diagnostics                            |
-
-## Command-Line Interface
-
-Parrot supports CLI flags for scripting and window manager integration. Remote control flags are delivered to the already-running instance; you do not need to keep a second instance running.
-
-```
-parrot [FLAGS]
+curl -L -o "$HOME/Library/Application Support/com.rishiskhare.parrot/models/kokoro/voices-v1.0.bin" \
+  "https://github.com/rishiskhare/parrot/releases/download/v26.2.4/voices-v1.0.bin"
 ```
 
-| Flag                     | Description                                           |
-| ------------------------ | ----------------------------------------------------- |
-| `--toggle-transcription` | Toggle TTS on/off in the running instance             |
-| `--start-hidden`         | Launch without showing the main window                |
-| `--no-tray`              | Launch without a tray icon (closing the window quits) |
-| `--debug`                | Enable verbose trace logging                          |
-
-**Example: bind to a window manager shortcut:**
-
-```sh
-parrot --toggle-transcription
+### 3. Launching in Background
+Start the Parrot daemon in hidden mode:
+```bash
+/Applications/Parrot.app/Contents/MacOS/parrot --start-hidden
 ```
 
-> **macOS:** When using the app bundle, invoke the binary directly:
->
-> ```sh
-> /Applications/Parrot.app/Contents/MacOS/Parrot --toggle-transcription
-> ```
+---
 
-## Linux Notes
+## CLI Usage
 
-### Text Input Tools
+Agent-Parrot exposes several command-line flags. If an instance is already running, these commands will communicate directly with it.
 
-For reliable text pasting on Linux, install the appropriate tool for your display server:
+```bash
+# Speak arbitrary text programmatically (using premium Kokoro voice)
+/Applications/Parrot.app/Contents/MacOS/parrot --speak "Hello Human! I have finished running the build."
 
-| Display Server | Recommended | Install                    |
-| -------------- | ----------- | -------------------------- |
-| X11            | `xdotool`   | `sudo apt install xdotool` |
-| Wayland        | `wtype`     | `sudo apt install wtype`   |
-| Both           | `dotool`    | `sudo apt install dotool`  |
+# Toggle reading of currently selected screen text (Accessibility Mode)
+/Applications/Parrot.app/Contents/MacOS/parrot --toggle-transcription
 
-`dotool` requires adding your user to the `input` group: `sudo usermod -aG input $USER` (log out and back in after).
-
-### Global Shortcuts on Wayland
-
-Parrot's built-in global shortcut capture has limited support on Wayland. The recommended approach is to configure your desktop environment or window manager to invoke the CLI flag instead.
-
-**GNOME:**
-
-1. Open **Settings > Keyboard > Keyboard Shortcuts > Custom Shortcuts**
-2. Add a new shortcut with the command `parrot --toggle-transcription`
-
-**KDE Plasma:**
-
-1. Open **System Settings > Shortcuts > Custom Shortcuts**
-2. Create a new **Command/URL** shortcut with `parrot --toggle-transcription`
-
-**Sway / i3:**
-
-```ini
-bindsym $mod+o exec parrot --toggle-transcription
+# Stop any active speech playback immediately
+/Applications/Parrot.app/Contents/MacOS/parrot --cancel
 ```
 
-**Hyprland:**
+### Helper Script & Shell Alias
+For easiest terminal/agent usage, save this wrapper script as `parrot-say`:
 
-```ini
-bind = $mainMod, O, exec, parrot --toggle-transcription
+```bash
+#!/bin/bash
+# Ensure Parrot is running, then speak or toggle selection reading.
+if ! pgrep -x "parrot" > /dev/null; then
+  open -g /Applications/Parrot.app
+  sleep 2
+fi
+
+if [ $# -eq 0 ]; then
+  /Applications/Parrot.app/Contents/MacOS/parrot --toggle-transcription
+else
+  /Applications/Parrot.app/Contents/MacOS/parrot --speak "$*"
+fi
+```
+Make it executable (`chmod +x parrot-say`) and add it as an alias in your shell (`alias parrot-say="/path/to/parrot-say"`).
+
+---
+
+## Agent Integration Guides
+
+To let your AI agents speak to you, integrate `parrot-say` into their system prompts, tools, or configuration settings.
+
+### 1. Hermes
+* **Setup**: Expose a shell command tool or write a plugin that wraps `parrot-say`.
+* **Prompt Integration**:
+  > "You are equipped with a local text-to-speech engine. Whenever you complete a milestone or need to notify the user, execute `parrot-say 'Your status message'`."
+* **Configuration**: Set `enable_shell_execution: true`.
+
+### 2. OpenCode
+* **Setup**: Since OpenCode is focused on terminal execution, create a wrapper function in `package.json` scripts or alias list.
+* **Usage**: Add an npm script: `"speak": "parrot-say"`.
+* **Agent Directive**: 
+  > "If you encounter a build failure, run `parrot-say 'Build failed. Please check the logs.'` so the developer is notified audibly."
+
+### 3. Pi
+* **Setup**: Register the `parrot-say` script in Pi's execution toolset.
+* **Usage**:
+  ```python
+  import subprocess
+  subprocess.run(["parrot-say", "Tasks completed."])
+  ```
+* **Notes**: Ensure Python `subprocess` permissions are enabled.
+
+### 4. KiloCode
+* **Setup**: Add a task hook in KiloCode's workflow config (`.kilocode/hooks.json`).
+* **Default Setup**: Configure the `post-checkout` or `post-test` hooks to trigger:
+  ```json
+  "post-test": "parrot-say 'All unit tests passed successfully.'"
+  ```
+
+### 5. MiMo Code
+* **Setup**: Register the helper script in MiMo's local command workspace.
+* **Recommended Setup**: Enable notification triggers to call:
+  ```bash
+  parrot-say "Mimo task execution completed."
+  ```
+
+### 6. Antigravity (Google DeepMind)
+* **Setup**: Add a task runner hook or use directly inside command blocks.
+* **Usage**:
+  ```bash
+  /Applications/Parrot.app/Contents/MacOS/parrot --speak "Deployment successful, Kapil."
+  ```
+* **Recommended Default**: Call the `parrot-say` wrapper in post-build steps or background timers to alert when long compiles finish.
+
+---
+
+## Troubleshooting & FAQ
+
+#### Q: The app doesn't play audio or complains about model files.
+Ensure the ONNX and BIN weights are located exactly in `~/Library/Application Support/com.rishiskhare.parrot/models/kokoro/` and that the filenames match:
+* `kokoro-quant-convinteger.onnx`
+* `voices-v1.0.bin`
+
+#### Q: I get permission dialogs on macOS when attempting selection reading.
+When triggering selection reading (`parrot-say` with no args), macOS requires Accessibility permissions. Enable it in:
+* **System Settings -> Privacy & Security -> Accessibility** (ensure Terminal/IDE and Parrot are allowed).
+* If permissions fail, Parrot falls back to clipboard grabbing via simulated `Cmd+C`.
+
+---
+
+## Clean Uninstallation
+
+To completely remove the app and all stored files:
+
+```bash
+# Stop running instances
+killall parrot
+
+# Remove the application bundle
+rm -rf /Applications/Parrot.app
+
+# Clean up settings, databases, and downloaded models
+rm -rf "$HOME/Library/Application Support/com.rishiskhare.parrot"
 ```
 
-### Unix Signal Control
-
-You can also send signals directly to the Parrot process, useful for hotkey daemons that manage their own keybindings:
-
-| Signal    | Action     |
-| --------- | ---------- |
-| `SIGUSR1` | Toggle TTS |
-| `SIGUSR2` | Toggle TTS |
-
-```sh
-pkill -USR2 -n parrot   # toggle TTS
-```
-
-### Other Linux Notes
-
-- The speaking overlay is disabled by default on Linux (`Overlay Position: None`) because some compositors treat it as the active window and steal focus.
-- If the app fails to start, try setting `WEBKIT_DISABLE_DMABUF_RENDERER=1`.
-- If you see `error while loading shared libraries: libgtk-layer-shell.so.0`, install the runtime package:
-
-  | Distro        | Package               | Command                                |
-  | ------------- | --------------------- | -------------------------------------- |
-  | Ubuntu/Debian | `libgtk-layer-shell0` | `sudo apt install libgtk-layer-shell0` |
-  | Fedora/RHEL   | `gtk-layer-shell`     | `sudo dnf install gtk-layer-shell`     |
-  | Arch          | `gtk-layer-shell`     | `sudo pacman -S gtk-layer-shell`       |
-
-## Building from Source
-
-**Prerequisites:** [Rust](https://rustup.rs/) (latest stable), [Bun](https://bun.sh/)
-
-```sh
-# Clone the repository
-git clone https://github.com/rishiskhare/parrot
-cd parrot
-
-# Install frontend dependencies
-bun install
-
-# Run in development mode
-bun run tauri dev
-
-# Build a release binary
-bun run tauri build
-```
-
-> On macOS, if you hit a CMake error:
->
-> ```sh
-> CMAKE_POLICY_VERSION_MINIMUM=3.5 bun run tauri dev
-> ```
-
-## Architecture
-
-Parrot is built with [Tauri 2](https://tauri.app/), a Rust backend with a React/TypeScript frontend. The entire synthesis and audio pipeline runs in Rust, which keeps CPU and memory usage low even during continuous playback.
-
-```
-src-tauri/src/
-├── managers/
-│   ├── tts.rs          # Streaming TTS synthesis and audio playback
-│   ├── model.rs        # Model download, extraction, and lifecycle
-│   └── history.rs      # Utterance storage and retention
-├── audio_toolkit/      # Audio device enumeration and resampling
-├── commands/           # Tauri IPC handlers (frontend ↔ backend)
-├── settings.rs         # Persistent settings with serde
-├── shortcut/           # Global hotkey capture (Tauri + HandyKeys backends)
-└── overlay.rs          # Floating speaking indicator window
-
-src/
-├── components/settings/   # Settings UI (35+ components)
-├── overlay/               # Speaking overlay window
-└── stores/settingsStore.ts  # Zustand state management
-```
-
-**Key dependencies:** `tts-rs` (Kokoro TTS), `rodio` (audio playback), `cpal` (audio devices), `tauri-specta` (type-safe IPC)
-
-## Acknowledgments
-
-Parrot is a fork of [Handy](https://github.com/cjpais/Handy) by [CJ Pais](https://github.com/cjpais), released under the MIT License. The original project provided the Tauri architecture, audio pipeline, and UI foundation that made Parrot possible.
-
-TTS synthesis is powered by [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) via [tts-rs](https://github.com/rishiskhare/tts-rs).
+---
 
 ## License
-
-MIT. See [LICENSE](LICENSE) for full text.
-
-Parrot is a derivative work of [Handy](https://github.com/cjpais/Handy) (© 2025 CJ Pais). Both are distributed under the MIT License.
+Distributed under the **MIT License**. See [LICENSE](LICENSE) for details.

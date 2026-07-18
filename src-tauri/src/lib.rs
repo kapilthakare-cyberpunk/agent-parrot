@@ -289,6 +289,21 @@ fn trigger_update_check(app: AppHandle) -> Result<(), String> {
     Ok(())
 }
 
+pub fn speak_text_directly(app: &AppHandle, text: String) {
+    if let Some(speech_state) = app.try_state::<Arc<TTSManager>>() {
+        let speech = speech_state.inner().clone();
+        if let Some(request_id) = speech.begin_request_or_toggle_stop() {
+            speech.initiate_model_load();
+            let app_handle = app.clone();
+            std::thread::spawn(move || {
+                utils::show_processing_overlay(&app_handle);
+                log::info!("Speaking custom CLI text ({} chars)", text.len());
+                speech.speak(text, request_id);
+            });
+        }
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run(cli_args: CliArgs) {
     // Parse console logging directives from RUST_LOG, falling back to info-level logging
@@ -360,6 +375,7 @@ pub fn run(cli_args: CliArgs) {
         commands::history::delete_history_entry,
         commands::history::update_history_limit,
         commands::history::update_history_retention_period,
+        commands::transcription::set_model_unload_timeout,
         helpers::clamshell::is_laptop,
     ]);
 
@@ -403,10 +419,16 @@ pub fn run(cli_args: CliArgs) {
 
     builder
         .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
-            if args.iter().any(|a| a == "--toggle-transcription") {
-                signal_handle::send_action_input(app, "speak", "CLI");
-            } else if args.iter().any(|a| a == "--cancel") {
-                crate::utils::cancel_current_operation(app);
+            if let Ok(parsed_args) = <CliArgs as clap::Parser>::try_parse_from(args) {
+                if let Some(text) = parsed_args.speak {
+                    speak_text_directly(app, text);
+                } else if parsed_args.toggle_transcription {
+                    signal_handle::send_action_input(app, "speak", "CLI");
+                } else if parsed_args.cancel {
+                    crate::utils::cancel_current_operation(app);
+                } else {
+                    show_main_window(app);
+                }
             } else {
                 show_main_window(app);
             }
@@ -443,6 +465,11 @@ pub fn run(cli_args: CliArgs) {
 
             let espeak_paths = resolve_bundled_espeak_ng(&app_handle);
             initialize_core_logic(&app_handle, espeak_paths);
+
+            // If --speak was passed on launch, speak it immediately
+            if let Some(text) = &cli_args.speak {
+                speak_text_directly(&app_handle, text.clone());
+            }
 
             // Hide tray icon if --no-tray was passed
             if cli_args.no_tray {

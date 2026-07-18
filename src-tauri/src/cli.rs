@@ -22,4 +22,8 @@ pub struct CliArgs {
     /// Enable debug mode with verbose logging
     #[arg(long)]
     pub debug: bool,
+
+    /// Speak specific text directly using the local Kokoro TTS engine (sent to running instance)
+    #[arg(long)]
+    pub speak: Option<String>,
 }

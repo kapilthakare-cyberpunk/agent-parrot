@@ -60,6 +60,7 @@ export const ModelUnloadTimeoutSetting: React.FC<ModelUnloadTimeoutProps> = ({
     const newTimeout = event.target.value as ModelUnloadTimeout;
 
     try {
+      // @ts-expect-error: setModelUnloadTimeout exists in Rust but may not be in generated bindings.ts yet
       await commands.setModelUnloadTimeout(newTimeout);
       updateSetting("model_unload_timeout", newTimeout);
     } catch (error) {
